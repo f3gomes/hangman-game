@@ -1,78 +1,55 @@
-@tailwind base;
-@tailwind utilities;
-@tailwind components;
+@import "tailwindcss";
+@import "@fontsource-variable/manrope";
 
 @font-face {
-  font-family: "BeaufortforLOL-Bold";
-  src: url("http://db.onlinewebfonts.com/t/12420e8c141ca7c3dff41de2d59df13e.eot"); /* IE9*/
-  src: url("http://db.onlinewebfonts.com/t/12420e8c141ca7c3dff41de2d59df13e.eot?#iefix")
-      format("embedded-opentype"),
-    /* IE6-IE8 */ url("../fonts/12420e8c141ca7c3dff41de2d59df13e.woff2")
-      format("woff2"),
-    /* chrome firefox */ url("../fonts/12420e8c141ca7c3dff41de2d59df13e.woff")
-      format("woff"),
-    /* chrome firefox */ url("../fonts/12420e8c141ca7c3dff41de2d59df13e.ttf")
-      format("truetype"),
-    /* chrome firefox opera Safari, Android, iOS 4.2+*/
-      url("http://db.onlinewebfonts.com/t/12420e8c141ca7c3dff41de2d59df13e.svg#BeaufortforLOL-Bold")
-      format("svg"); /* iOS 4.1- */
+  font-family: "Beaufort";
+  src:
+    url("../fonts/12420e8c141ca7c3dff41de2d59df13e.woff2") format("woff2"),
+    url("../fonts/12420e8c141ca7c3dff41de2d59df13e.woff") format("woff");
+  font-weight: 700;
+  font-display: swap;
 }
 
-:root {
-  @apply bg-[#2c2f3e] text-[rgba(255,_255,_255,_0.87)];
+@custom-variant tall (@media (min-height: 760px));
+
+@theme {
+  --font-display: "Beaufort", "Cinzel", Georgia, serif;
+  --font-sans: "Manrope Variable", system-ui, sans-serif;
+
+  --color-night: #0d1826;
+  --color-night-2: #121f31;
+  --color-steel: #18263a;
+  --color-steel-2: #22344d;
+  --color-line: #2e4462;
+  --color-gold: #c9a35b;
+  --color-gold-soft: #e2c88f;
+  --color-ivory: #ede6d3;
+  --color-mist: #93a3b8;
+  --color-hit: #3bb8a8;
+  --color-miss: #d4513f;
+
+  --breakpoint-xs: 380px;
 }
 
-* {
-  @apply m-0 p-0 box-border;
-}
-
-svg {
-  @apply w-[100px] overflow-visible;
-}
-
-svg circle {
-  @apply stroke-[#0b92e1] origin-[50px_50px] animate-[spin_1.2s_linear_infinite];
-}
-
-body {
-  @apply font-beaufort antialiased appearance-none;
-}
-
-.first-blur.modal-blur > *:not(.modal) {
-  @apply opacity-30;
-}
-
-.btn {
-  @apply w-[60px] h-[60px] bg-white border-[3px] border-solid border-white uppercase font-bold cursor-pointer text-black flex justify-center items-center m-[5px];
-}
-
-.btn.active {
-  @apply bg-[#00aaff];
-}
-
-.btn.inactive {
-  @apply bg-[#4c5063] opacity-30;
-}
-
-.btn:hover:not(:disabled),
-.btn:focus:not(:disabled) {
-  @apply bg-[#80d4ff] transition-all duration-300;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media screen and (max-width: 1080px) {
+@layer base {
   html {
-    @apply text-[93.75%];
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
   }
-}
 
-@media screen and (max-width: 720px) {
-  html {
-    @apply text-[87.5%];
+  body {
+    @apply bg-night font-sans text-ivory antialiased;
+    background-image:
+      radial-gradient(60rem 40rem at 50% -10%, #1b2d47 0%, transparent 70%),
+      radial-gradient(40rem 30rem at 100% 100%, #13233a 0%, transparent 70%);
+    background-attachment: fixed;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-gold;
+  }
+
+  button:not(:disabled) {
+    @apply cursor-pointer;
   }
 }

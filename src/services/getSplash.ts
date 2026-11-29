@@ -1,17 +1,23 @@
-import axios from "axios";
+const splashUrl = (championId: string) =>
+  `https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${championId}_0.jpg`;
 
-export const handleGetSplash = async (championNameId: string) => {
+/**
+ * Preloads the champion's loading art and returns its URL (undefined on failure).
+ *
+ * The plain URL is used (not a blob: object URL) so every <img> that shows it —
+ * the board and the result modal — can load it from the HTTP cache at any time.
+ * A revoked blob URL would leave later <img> elements blank in some browsers.
+ */
+export const handleGetSplash = async (championId: string) => {
+  const url = splashUrl(championId);
+
   try {
-    const resp = await axios.get(
-      `https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${championNameId}_0.jpg`,
-      {
-        responseType: "blob",
-      }
-    );
-
-    const splash = URL.createObjectURL(resp.data);
-    return splash;
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    return url;
   } catch (err) {
-    console.log(err);
+    console.error(err);
+    return undefined;
   }
 };

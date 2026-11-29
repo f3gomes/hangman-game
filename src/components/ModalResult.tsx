@@ -1,113 +1,80 @@
-import { CurrentChampionProps, useGlobalContext } from "../context/global";
-import { useEffect, useState } from "react";
-import cn from "../functions/cn";
+import Modal from "./Modal";
+import ChampionPortrait from "./ChampionPortrait";
+import { CurrentChampionProps } from "../context/global";
 
 interface ModalResultProps {
-  show: boolean;
-  audioSrc: string;
+  open: boolean;
   isWinner: boolean;
-  currentPoints: number;
-  handleClose: () => void;
+  points: number;
+  misses: number;
+  champion: CurrentChampionProps;
+  onPlayAgain: () => void;
+  onOpenRanking: () => void;
 }
 
+const capitalize = (text = "") => text.charAt(0).toUpperCase() + text.slice(1);
+
 export default function ModalResult({
-  show,
-  audioSrc,
+  open,
   isWinner,
-  handleClose,
-  currentPoints,
+  points,
+  misses,
+  champion,
+  onPlayAgain,
+  onOpenRanking,
 }: ModalResultProps) {
-  const { isLoading, currentChampion } = useGlobalContext();
-  const [champion, setChampion] = useState<CurrentChampionProps>({});
-
-  let sound = new Audio(audioSrc);
-  sound.volume = 0.3;
-
-  useEffect(() => {
-    if (!isLoading && currentChampion) {
-      setChampion(currentChampion);
-    }
-  }, [isLoading]);
-
-  useEffect(() => {
-    if (audioSrc) {
-      sound.play();
-    }
-  }, [audioSrc]);
-
   return (
-    <div
-      className={cn(
-        show ? "flex" : "hidden",
-        "justify-center items-center w-full h-svh"
-      )}
-    >
-      <div
-        tabIndex={-1}
-        id="defaultModal"
-        className="flex flex-col justify-center items-center"
-      >
-        <div className="splash w-60 text-901 bg-906 flex justify-center">
-          <img alt="splash" src={champion.splash} className="" />
-        </div>
+    <Modal open={open} title={isWinner ? "Vitória" : "Derrota"}>
+      <div className="flex gap-5">
+        <ChampionPortrait
+          src={champion.splash}
+          progress={1}
+          revealed
+          className="w-28 shrink-0 sm:w-36"
+        />
 
-        <div className="relative p-4 w-96 flex flex-col">
-          <div
-            className={cn(
-              isWinner ? "bg-904" : "bg-red-300",
-              "relative rounded-3xl shadow"
-            )}
+        <div className="flex min-w-0 flex-col justify-center gap-1">
+          <p className="font-display text-3xl leading-tight sm:text-4xl">
+            {champion.name}
+          </p>
+          <p className="text-mist">{capitalize(champion.title)}</p>
+
+          <p
+            className={`mt-4 font-display text-4xl ${isWinner ? "text-hit" : "text-miss"}`}
           >
-            <div className="flex justify-center items-start p-2 rounded-t">
-              <h3
-                className={cn(
-                  isWinner ? "text-green-600" : "text-red-500",
-                  "text-xl font-semibold border- uppercase drop-shadow-lg"
-                )}
-              >
-                Você {isWinner ? "acertou" : "errou"}!
-              </h3>
-
-              <p className="text-gray-900 absolute right-4">
-                {isWinner ? (
-                  <span className="text-green-600 text-xl">
-                    +{currentPoints}
-                  </span>
-                ) : (
-                  <span className="text-red-500 text-xl">-100</span>
-                )}
-              </p>
-            </div>
-
-            <div className="flex justify-center -mb-5">
-              <p className="text-gray-900 text-4xl font-bold">
-                {champion.name}
-              </p>
-            </div>
-
-            <div className="p-6 space-y-6 flex justify-center">
-              <p className="text-xl text-slate-600">
-                {champion.title &&
-                  champion.title.charAt(0).toUpperCase() +
-                  champion?.title.slice(1)}
-              </p>
-            </div>
-
-            <div className="text-center">
-              <p className="text-slate-900 text-center msl:text-xl">
-                Cique{" "}
-                <span
-                  className="text-blue-600 cursor-pointer"
-                  onClick={handleClose}
-                >
-                  AQUI
-                </span>{" "}
-                para jogar novamente!
-              </p>
-            </div>
-          </div>
+            {points > 0 ? `+${points}` : points}
+            <span className="ml-2 font-sans text-sm text-mist">pontos</span>
+          </p>
+          <p className="text-sm text-mist">
+            {misses === 0
+              ? "Sem nenhum erro."
+              : misses === 1
+                ? "1 erro na partida."
+                : `${misses} erros na partida.`}
+          </p>
         </div>
       </div>
-    </div>
+
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row-reverse">
+        <button
+          type="button"
+          data-autofocus
+          onClick={onPlayAgain}
+          className="flex-1 rounded-lg bg-gold px-4 py-3 font-bold text-night transition hover:bg-gold-soft"
+        >
+          Jogar de novo
+        </button>
+        <button
+          type="button"
+          onClick={onOpenRanking}
+          className="flex-1 rounded-lg border border-line px-4 py-3 font-semibold transition hover:border-gold/60 hover:bg-steel-2"
+        >
+          Ver ranking
+        </button>
+      </div>
+      <p className="mt-3 hidden text-center text-xs text-mist sm:block">
+        Ou aperte Enter para a próxima partida.
+      </p>
+    </Modal>
   );
 }

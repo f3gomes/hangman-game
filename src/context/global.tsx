@@ -1,79 +1,82 @@
 import {
   createContext,
   PropsWithChildren,
+  useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
 
 import { handleGetSplash } from "../services/getSplash";
-import { handleGetChampionsList } from "../services/getChampions";
+import { Champion, handleGetChampionsList } from "../services/getChampions";
 
-export interface CurrentChampionProps {
-  id?: string;
-  name?: string;
-  title?: string;
+export interface CurrentChampionProps extends Partial<Champion> {
   splash?: string;
 }
 
 interface ContextType {
-  fetchList: () => void;
+  fetchList: () => Promise<void>;
   isLoading: boolean;
-  setIsLoading: (value: boolean) => void;
-  championList: string[];
-  setChampionList: (value: any) => void;
+  loadError: boolean;
   currentChampion: CurrentChampionProps;
-  setCurrentChampion: (value: CurrentChampionProps) => void;
 }
 
 export const GlobalContext = createContext<ContextType | undefined>(undefined);
 
 export const GlobalProvider = ({ children }: PropsWithChildren) => {
-  const [championList, setChampionList] = useState<string[]>([]);
-  const [isLoading, setIsLoading] = useState<ContextType["isLoading"]>(true);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [currentChampion, setCurrentChampion] = useState<CurrentChampionProps>(
     {}
   );
 
-  const fetchList = async () => {
+  // The champion list never changes during a session: fetch it once.
+  const listRef = useRef<Champion[]>([]);
+  const lastIdRef = useRef<string | undefined>(undefined);
+  // Only the most recent call may update state (StrictMode and fast restarts
+  // can overlap calls).
+  const requestRef = useRef(0);
+
+  const fetchList = useCallback(async () => {
+    const request = ++requestRef.current;
+    const isStale = () => request !== requestRef.current;
+
+    setIsLoading(true);
+    setLoadError(false);
+
     try {
-      const list = await handleGetChampionsList();
-      const newGame = Math.floor(Math.random() * list?.length!);
-      const splash = await handleGetSplash(list![newGame]?.id);
+      if (listRef.current.length === 0) {
+        listRef.current = await handleGetChampionsList();
+      }
 
-      const { id, name, title } = list![newGame];
+      const list = listRef.current;
+      let pick = list[Math.floor(Math.random() * list.length)];
+      // Avoid repeating the previous champion back to back.
+      if (list.length > 1 && pick.id === lastIdRef.current) {
+        pick = list[(list.indexOf(pick) + 1) % list.length];
+      }
+      lastIdRef.current = pick.id;
 
-      const champion = {
-        id,
-        name,
-        title,
-        splash,
-      };
-
-      setCurrentChampion(champion);
-      setIsLoading(false);
+      const splash = await handleGetSplash(pick.id);
+      if (isStale()) return;
+      setCurrentChampion({ ...pick, splash });
     } catch (error) {
-      console.log(error);
+      if (isStale()) return;
+      console.error(error);
+      setLoadError(true);
     } finally {
-      setIsLoading(false);
+      if (!isStale()) setIsLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchList();
-  }, []);
+  }, [fetchList]);
 
   return (
     <GlobalContext.Provider
-      value={{
-        fetchList,
-        isLoading,
-        setIsLoading,
-        championList,
-        setChampionList,
-        currentChampion,
-        setCurrentChampion,
-      }}
+      value={{ fetchList, isLoading, loadError, currentChampion }}
     >
       {children}
     </GlobalContext.Provider>

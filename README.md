@@ -5,7 +5,7 @@ Esta é uma aplicação feita em React que apresenta um jogo da forca com a tem�
 
 ## Screenshots
 
-![App Screenshot](https://raw.githubusercontent.com/fomes/hangman-game/master/public/preview.png)
+![App Screenshot](https://raw.githubusercontent.com/f3gomes/hangman-game/master/public/preview.png)
 
 ## ⚙️ Como Rodar o Projeto Localmente
 
