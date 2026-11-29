@@ -34,8 +34,14 @@ export const GlobalProvider = ({ children }: PropsWithChildren) => {
   // The champion list never changes during a session: fetch it once.
   const listRef = useRef<Champion[]>([]);
   const lastIdRef = useRef<string | undefined>(undefined);
+  // Only the most recent call may update state (StrictMode and fast restarts
+  // can overlap calls).
+  const requestRef = useRef(0);
 
   const fetchList = useCallback(async () => {
+    const request = ++requestRef.current;
+    const isStale = () => request !== requestRef.current;
+
     setIsLoading(true);
     setLoadError(false);
 
@@ -53,12 +59,14 @@ export const GlobalProvider = ({ children }: PropsWithChildren) => {
       lastIdRef.current = pick.id;
 
       const splash = await handleGetSplash(pick.id);
+      if (isStale()) return;
       setCurrentChampion({ ...pick, splash });
     } catch (error) {
+      if (isStale()) return;
       console.error(error);
       setLoadError(true);
     } finally {
-      setIsLoading(false);
+      if (!isStale()) setIsLoading(false);
     }
   }, []);
 

@@ -1,20 +1,20 @@
-import axios from "axios";
+const splashUrl = (championId: string) =>
+  `https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${championId}_0.jpg`;
 
-const previousUrls: string[] = [];
-
-/** Fetches the champion's loading art as an object URL (undefined on failure). */
+/**
+ * Preloads the champion's loading art and returns its URL (undefined on failure).
+ *
+ * The plain URL is used (not a blob: object URL) so every <img> that shows it —
+ * the board and the result modal — can load it from the HTTP cache at any time.
+ * A revoked blob URL would leave later <img> elements blank in some browsers.
+ */
 export const handleGetSplash = async (championId: string) => {
+  const url = splashUrl(championId);
+
   try {
-    const resp = await axios.get<Blob>(
-      `https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${championId}_0.jpg`,
-      { responseType: "blob" }
-    );
-
-    // Free the previous round's image.
-    while (previousUrls.length) URL.revokeObjectURL(previousUrls.pop()!);
-
-    const url = URL.createObjectURL(resp.data);
-    previousUrls.push(url);
+    const img = new Image();
+    img.src = url;
+    await img.decode();
     return url;
   } catch (err) {
     console.error(err);

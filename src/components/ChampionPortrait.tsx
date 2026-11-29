@@ -19,23 +19,28 @@ export default function ChampionPortrait({
 }: ChampionPortraitProps) {
   const p = revealed ? 1 : progress * 0.8;
   const blur = (1 - p) * 22;
+  const filter = `blur(${blur}px) grayscale(${1 - p}) brightness(${0.55 + p * 0.45})`;
 
   return (
     <div
       className={cn(
-        "relative aspect-[308/560] overflow-hidden rounded-xl border border-gold/40 bg-steel shadow-xl shadow-black/40",
+        "relative aspect-308/560 overflow-hidden rounded-xl border border-gold/40 bg-steel shadow-xl shadow-black/40",
         className
       )}
     >
       {src ? (
         <motion.img
+          // New champion → new element, so it never inherits the previous
+          // round's revealed (unblurred) state.
+          key={src}
           src={src}
+          // Start already at the target filter: animating in from "no filter"
+          // would flash the sharp art and give the answer away.
+          initial={false}
           alt={revealed ? "Arte do campeão" : "Arte do campeão, ainda desfocada"}
           draggable={false}
           className="size-full scale-110 object-cover select-none"
-          animate={{
-            filter: `blur(${blur}px) grayscale(${1 - p}) brightness(${0.55 + p * 0.45})`,
-          }}
+          animate={{ filter }}
           transition={{ duration: revealed ? 1.2 : 0.6, ease: "easeOut" }}
         />
       ) : (
