@@ -1,16 +1,15 @@
 import { apiChampions } from "./api";
 
-export const handleGetChampionsList = async () => {
-  try {
-    const resp = await apiChampions("");
-    const arr = resp.data.data;
+export interface Champion {
+  id: string;
+  name: string;
+  title: string;
+}
 
-    return Object.values(arr).map((e: any) => ({
-      id: e.id,
-      name: e.name,
-      title: e.title,
-    }));
-  } catch (err) {
-    console.log(err);
-  }
+export const handleGetChampionsList = async (): Promise<Champion[]> => {
+  const resp = await apiChampions.get("");
+
+  return Object.values(
+    resp.data.data as Record<string, Champion>
+  ).map(({ id, name, title }) => ({ id, name, title }));
 };

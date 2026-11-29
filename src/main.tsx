@@ -1,14 +1,18 @@
-import React from "react";
-
-import ReactDOM from "react-dom/client";
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { MotionConfig } from "motion/react";
 
 import App from "./App";
 import { GlobalProvider } from "./context/global";
 
 import "./styles/global.css";
 
-ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
-  <GlobalProvider>
-    <App />
-  </GlobalProvider>
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <MotionConfig reducedMotion="user">
+      <GlobalProvider>
+        <App />
+      </GlobalProvider>
+    </MotionConfig>
+  </StrictMode>
 );

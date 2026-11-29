@@ -1,79 +1,61 @@
-import cn from "../functions/cn";
+import { FormEvent, useState } from "react";
+
+import Modal from "./Modal";
 
 interface ModalNickProps {
-  show: boolean;
-  onDisabled: boolean;
-  handleOnChange: any;
-  handleStartGame: any;
+  open: boolean;
+  currentNick: string;
+  onSave: (nick: string) => void;
+  /** Absent on the first visit: a nick is required to play. */
+  onClose?: () => void;
 }
 
 export default function ModalEnterNick({
-  show,
-  onDisabled,
-  handleOnChange,
-  handleStartGame,
+  open,
+  currentNick,
+  onSave,
+  onClose,
 }: ModalNickProps) {
+  const [value, setValue] = useState(currentNick);
+  const nick = value.trim();
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (nick) onSave(nick);
+  };
+
   return (
-    // <div
-    //   className={cn(
-    //     show ? "flex" : "hidden",
-    //     "bg-902 absolute left-1/2 -ml-48 flex-col gap-3 justify-center items-center bottom-2/4 w-96 h-40 rounded-2xl"
-    //   )}
-    // >
-    //   <p className="text-903 text-2xl font-bold">Digite seu nick</p>
-    //   <input
-    //     type="text"
-    //     className="w-9/12 h-9 rounded-lg text-903 text-center font-bold text-xl"
-    //     onChange={handleOnChange}
-    //   />
-    //   <button
-    //     disabled={onDisabled}
-    //     onClick={handleStartGame}
-    //     className="font-bold text-xl text-904 px-4 cursor-pointer disabled:opacity-30 rounded-lg border-902 border hover:border-slate-950 hover:border"
-    //   >
-    //     Iniciar
-    //   </button>
-    // </div>
-
-    <div
-      role="dialog"
-      aria-modal="true"
-      className={cn(
-        show ? "flex" : "hidden",
-        "fixed inset-0 z-10 overflow-y-auto justify-center items-center"
-      )}
-      aria-labelledby="modal-title"
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={currentNick ? "Trocar nick" : "Bem-vindo, invocador"}
     >
-      <div className="px-4 pt-5 pb-4 bg-902 sm:p-6 sm:pb-4 rounded-lg shadow-xl w-72">
-        <h3
-          className="text-lg font-medium leading-6 text-gray-900"
-          id="modal-title"
-        >
-          Digite seu nick
-        </h3>
-        <div className="mt-4">
-          <form onSubmit={handleStartGame} className="space-y-4" autoComplete="off">
-            <input
-              required
-              type="text"
-              id="nickname"
-              placeholder="Seu nickname"
-              onChange={handleOnChange}
-              className="block w-full px-3 py-2 placeholder-gray-400 text-slate-700 border border-gray-300 rounded-md shadow-sm appearance-none focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-            />
+      <form onSubmit={handleSubmit} className="space-y-5" autoComplete="off">
+        <p className="text-mist">
+          Seu nick aparece no ranking junto com os pontos de cada partida.
+        </p>
 
-            <div className="flex justify-end">
-              <button
-                type="submit"
-                disabled={onDisabled}
-                className="inline-flex justify-center px-4 py-2 text-sm font-medium text-white bg-indigo-600 border border-transparent rounded-md shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:hover:bg-indigo-600 disabled:opacity-40"
-              >
-                Iniciar
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
+        <label className="block space-y-2">
+          <span className="text-sm font-semibold">Nick</span>
+          <input
+            data-autofocus
+            required
+            maxLength={16}
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            placeholder="Ex.: Faker"
+            className="block w-full rounded-lg border border-line bg-night-2 px-4 py-3 text-lg text-ivory placeholder:text-mist/60 focus:border-gold focus:outline-none"
+          />
+        </label>
+
+        <button
+          type="submit"
+          disabled={!nick}
+          className="w-full rounded-lg bg-gold px-4 py-3 font-bold text-night transition hover:bg-gold-soft disabled:opacity-40"
+        >
+          {currentNick ? "Salvar nick" : "Começar a jogar"}
+        </button>
+      </form>
+    </Modal>
   );
 }

@@ -1,143 +1,68 @@
-import cn from "../functions/cn";
+import { motion } from "motion/react";
 
-const head = () => {
-  return (
-    <div
-      key={1}
-      style={{
-        width: "70px",
-        height: "70px",
-        borderRadius: "100%",
-        border: "10px solid white",
-        position: "absolute",
-        top: "27px",
-        right: "-30px",
-      }}
-    ></div>
-  );
-};
+// Drawn in a 200×240 box; each miss adds the next part.
+type Part =
+  | { kind: "circle"; cx: number; cy: number; r: number }
+  | { kind: "line"; x1: number; y1: number; x2: number; y2: number };
 
-const body = () => {
-  return (
-    <div
-      key={2}
-      style={{
-        width: "10px",
-        height: "90px",
-        background: "white",
-        position: "absolute",
-        top: "90px",
-        right: 0,
-        borderRadius: "8px",
-      }}
-    ></div>
-  );
-};
-
-const rightArm = () => {
-  return (
-    <div
-      key={3}
-      style={{
-        width: "60px",
-        height: "10px",
-        background: "white",
-        position: "absolute",
-        top: "105px",
-        right: "-54px",
-        rotate: "20deg",
-        transformOrigin: "left bottom",
-        borderRadius: "8px",
-      }}
-    ></div>
-  );
-};
-
-const leftArm = () => {
-  return (
-    <div
-      key={4}
-      style={{
-        width: "60px",
-        height: "10px",
-        background: "white",
-        position: "absolute",
-        top: "105px",
-        right: "-0px",
-        rotate: "-20deg",
-        transformOrigin: "right bottom",
-        borderRadius: "8px",
-      }}
-    ></div>
-  );
-};
-
-const rightLeg = () => {
-  return (
-    <div
-      key={5}
-      style={{
-        width: "60px",
-        height: "10px",
-        background: "white",
-        position: "absolute",
-        top: "167px",
-        right: "-50px",
-        rotate: "50deg",
-        transformOrigin: "left bottom",
-        borderRadius: "8px",
-      }}
-    ></div>
-  );
-};
-
-const leftLeg = () => {
-  return (
-    <div
-      key={6}
-      style={{
-        width: "60px",
-        height: "10px",
-        background: "white",
-        position: "absolute",
-        top: "167px",
-        right: 0,
-        rotate: "-50deg",
-        transformOrigin: "right bottom",
-        borderRadius: "8px",
-      }}
-    ></div>
-  );
-};
-
-interface HangmanDrawProps {
-  show: boolean;
-  guesses: number;
-}
-
-const bodyParts = [
-  head(),
-  body(),
-  rightArm(),
-  leftArm(),
-  rightLeg(),
-  leftLeg(),
+const PARTS: Part[] = [
+  { kind: "circle", cx: 140, cy: 68, r: 18 },
+  { kind: "line", x1: 140, y1: 86, x2: 140, y2: 146 },
+  { kind: "line", x1: 140, y1: 100, x2: 116, y2: 124 },
+  { kind: "line", x1: 140, y1: 100, x2: 164, y2: 124 },
+  { kind: "line", x1: 140, y1: 146, x2: 120, y2: 182 },
+  { kind: "line", x1: 140, y1: 146, x2: 160, y2: 182 },
 ];
 
-export default function HangmanDraw({ show, guesses }: HangmanDrawProps) {
+interface HangmanDrawProps {
+  misses: number;
+  className?: string;
+}
+
+export default function HangmanDraw({ misses, className }: HangmanDrawProps) {
   return (
-    <div
-      className={cn(
-        "relative -z-10 -ml-24",
-        show ? "invisible" : ""
-      )}
+    <svg
+      viewBox="0 0 200 240"
+      role="img"
+      aria-label={`Forca: ${misses} de ${PARTS.length} erros`}
+      className={className}
+      fill="none"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     >
-      {Array.from(bodyParts).slice(0, guesses)}
-      <div className="bg-white absolute h-9 w-2 right-0 rounded-lg"></div>
-      <div className="bg-white h-2 w-44 ml-32"></div>
-      <div className="bg-white h-2 w-28 ml-28 top-10 rounded-lg absolute -rotate-45"></div>
-      <div className="bg-white h-64 w-2 ml-32 tall:h-52"></div>
-      <div className="bg-white h-2 w-20 ml-24 rounded-lg"></div>
-    </div>
+      {/* Gallows */}
+      <g className="stroke-line" strokeWidth="6">
+        <line x1="20" y1="226" x2="110" y2="226" />
+        <line x1="56" y1="226" x2="56" y2="18" />
+        <line x1="56" y1="18" x2="140" y2="18" />
+        <line x1="56" y1="52" x2="90" y2="18" />
+      </g>
+      <line
+        x1="140"
+        y1="18"
+        x2="140"
+        y2="50"
+        className="stroke-gold"
+        strokeWidth="3"
+      />
+
+      {/* Body parts */}
+      <g strokeWidth="6">
+        {PARTS.slice(0, misses).map(({ kind, ...attrs }, i) => {
+          const props = {
+            initial: { pathLength: 0, opacity: 0 },
+            animate: { pathLength: 1, opacity: 1 },
+            transition: { duration: 0.35, ease: "easeOut" as const },
+            className: i === misses - 1 ? "stroke-miss" : "stroke-ivory",
+            style: { transition: "stroke 400ms" },
+          };
+          return kind === "circle" ? (
+            <motion.circle key={i} {...props} {...attrs} />
+          ) : (
+            <motion.line key={i} {...props} {...attrs} />
+          );
+        })}
+      </g>
+    </svg>
   );
 }

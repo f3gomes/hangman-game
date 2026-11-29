@@ -1,17 +1,23 @@
 import axios from "axios";
 
-export const handleGetSplash = async (championNameId: string) => {
+const previousUrls: string[] = [];
+
+/** Fetches the champion's loading art as an object URL (undefined on failure). */
+export const handleGetSplash = async (championId: string) => {
   try {
-    const resp = await axios.get(
-      `https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${championNameId}_0.jpg`,
-      {
-        responseType: "blob",
-      }
+    const resp = await axios.get<Blob>(
+      `https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${championId}_0.jpg`,
+      { responseType: "blob" }
     );
 
-    const splash = URL.createObjectURL(resp.data);
-    return splash;
+    // Free the previous round's image.
+    while (previousUrls.length) URL.revokeObjectURL(previousUrls.pop()!);
+
+    const url = URL.createObjectURL(resp.data);
+    previousUrls.push(url);
+    return url;
   } catch (err) {
-    console.log(err);
+    console.error(err);
+    return undefined;
   }
 };
